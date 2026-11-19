@@ -10,7 +10,7 @@ APPS=(
   "YinzAI|https://ai.yinzer.tech"
   "Yinz Sports Management|https://sm.yinzer.tech"
   "Yinz Sports Video|https://sv.yinzer.tech"
-  "YinzMusic|https://ym.yinzer.tech"
+  "YinzMusic|https://music.yinzer.tech"
   "Notes|https://notes.yinzer.tech"
 )
 
