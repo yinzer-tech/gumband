@@ -9,7 +9,7 @@ Yinzer Tech's take on [Omarchy](https://omarchy.org). Gumband is a layer that si
 - **Themes:** `gumband` (dark) and `gumband-light`. Each is a `colors.toml` that Omarchy expands into the terminal, Hyprland, Waybar/shell, btop, Neovim, Helix, Chromium, VS Code and Obsidian configs. The palette follows the Catalyst UI kit used in Yinzer Tech's apps: zinc surfaces and a blue-500 focus accent (blue-600 on light). Both also include Yaru-blue icons, three monochrome zinc wallpapers (the Point at night, the three rivers, and the bridge mark), and the gold bridge on the lock screen.
 - **Boot and login:** the Plymouth splash and SDDM login screen keep the brand black and gold: the gold bridge on zinc-950, via `omarchy plymouth set`.
 - **About and screensaver:** the About screen shows the bridge mark and the screensaver shows a `GUMBAND` wordmark, both in `~/.config/omarchy/branding/`.
-- **Optional:** the Yinzer Tech apps (YinzAI, Sports Management, Sports Video, YinzMusic, Notes) as Omarchy web apps, plus the vini CLI.
+- **Optional:** the Yinzer Tech apps (Yinz AI, Sports Management, Sports Video, Yinz Music, Yinz Video, Notes, Nebby, Yinz Seat, Yinz Store, Yinz Market, Yinz Town, Yinz Park, Pulse, Kudos, Standup Picker) as Omarchy web apps, plus the vini CLI.
 
 ## Install
 
