@@ -7,7 +7,7 @@ Yinzer Tech's take on [Omarchy](https://omarchy.org). Gumband is a layer that si
 ## What it changes
 
 - **Themes:** `gumband` (dark) and `gumband-light`. Each is a `colors.toml` that Omarchy expands into the terminal, Hyprland, Waybar/shell, btop, Neovim, Helix, Chromium, VS Code and Obsidian configs. The palette follows the Catalyst UI kit used in Yinzer Tech's apps: zinc surfaces and a blue-500 focus accent (blue-600 on light). Both also include Yaru-blue icons, three monochrome zinc wallpapers (the Point at night, the three rivers, and the bridge mark), and the gold bridge on the lock screen.
-- **Boot and login:** the Plymouth splash and SDDM login screen keep the brand black and gold: the gold bridge on zinc-950, via `omarchy plymouth set`.
+- **Boot and login:** Omarchy's boot splash, login screen and shutdown icon keep the brand black and gold in both themes, through the `splash_*` colors in each `colors.toml`. The icon itself is Omarchy's; it no longer takes a custom logo.
 - **About and screensaver:** the About screen shows the bridge mark and the screensaver shows a `GUMBAND` wordmark, both in `~/.config/omarchy/branding/`.
 - **Optional:** the Yinzer Tech apps (Yinz AI, Sports Management, Sports Video, Yinz Music, Yinz Video, Notes, Nebby, Yinz Seat, Yinz Store, Yinz Market, Yinz Town, Yinz Park, Pulse, Kudos, Standup Picker) as Omarchy web apps, plus the vini CLI.
 
@@ -33,7 +33,6 @@ When piped from curl, the installer skips the web app prompt. Run `gumband defau
 ```
 gumband theme [light]   switch to the Gumband theme
 gumband update          pull the latest Gumband and re-apply
-gumband plymouth        re-apply the boot splash (needs sudo)
 gumband defaults        add the Yinzer Tech web apps / vini
 gumband doctor          check Omarchy still offers what Gumband uses
 gumband remove          back to stock Omarchy branding
@@ -46,7 +45,7 @@ Both themes also appear in Omarchy's own theme picker (`Super + Ctrl + T`), and 
 | Gumband part | Omarchy extension point it uses |
 |---|---|
 | themes | `~/.config/omarchy/themes/<name>`, symlinked to this checkout. Omarchy only strips Lua and terminal configs from themes that carry their own `.git`, so a symlink keeps everything. |
-| boot splash | `omarchy-plymouth-set`. It only re-runs when the logo or colors change, because it needs sudo. |
+| boot splash and login | `splash_*` keys in the theme's `colors.toml`, which `omarchy-theme-set` applies through `omarchy-theme-set-splash`. |
 | About / screensaver | `~/.config/omarchy/branding/{about,screensaver}.txt` |
 | re-apply after updates | `~/.config/omarchy/hooks/post-update.d/gumband`, which `omarchy update` runs |
 

@@ -32,6 +32,7 @@ jobs:
             [[ -x $RUNNER_TEMP/omarchy/bin/$command ]] || { echo "::error::upstream dropped $command"; missing=1; }
           done
           grep -q 'hooks/\$1' "$RUNNER_TEMP/omarchy/bin/omarchy-hook" || { echo "::error::omarchy-hook no longer reads ~/.config/omarchy/hooks"; missing=1; }
+          grep -q '^ *omarchy-theme-set-splash$' "$RUNNER_TEMP/omarchy/bin/omarchy-theme-set" || { echo "::error::omarchy-theme-set no longer applies the splash colors"; missing=1; }
           grep -q 'omarchy-hook post-update' "$RUNNER_TEMP/omarchy/bin/omarchy-update" || { echo "::error::omarchy-update no longer runs the post-update hook"; missing=1; }
           exit $missing
 

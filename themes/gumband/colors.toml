@@ -31,3 +31,10 @@ bright_blue = "#93c5fd"
 bright_magenta = "#d8b4fe"
 
 hyprland_active_border = "rgba(3b82f6ee)"
+
+# Boot splash, login screen and shutdown icon: brand black and gold in both
+# themes. Omarchy applies these whenever the theme is set.
+splash_background = "#09090b"
+splash_foreground = "#f4f4f5"
+splash_accent = "#fbbf24"
+splash_error = "#f87171"

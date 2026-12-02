@@ -2,7 +2,7 @@
 
 # Gumband: Yinzer Tech's Catalyst-styled layer over stock Omarchy.
 # Everything here goes through Omarchy's own extension points (user themes,
-# branding files, the Plymouth command, hooks), so Omarchy itself is never
+# branding files, theme splash colors, hooks), so Omarchy itself is never
 # patched and keeps updating normally.
 
 set -euo pipefail
@@ -12,12 +12,8 @@ GUMBAND_STATE="$HOME/.local/state/gumband"
 OMARCHY_CONFIG="$HOME/.config/omarchy"
 THEMES=(gumband gumband-light)
 
-# Plymouth colors: the brand black and gold, kept apart from the desktop themes.
-PLYMOUTH_BG="#09090b"
-PLYMOUTH_FG="#fbbf24"
-
 # The Omarchy commands Gumband relies on. `gumband doctor` checks each exists.
-OMARCHY_COMMANDS=(omarchy-theme-set omarchy-plymouth-set omarchy-plymouth-reset omarchy-webapp-install)
+OMARCHY_COMMANDS=(omarchy-theme-set omarchy-theme-set-splash omarchy-webapp-install)
 
 QUIET=0
 
@@ -29,11 +25,9 @@ usage() {
   cat <<EOF
 Usage: gumband <command>
 
-  apply [--quiet]   Link the themes, copy branding, install the update hook,
-                    and refresh the boot splash when the logo changed
+  apply [--quiet]   Link the themes, copy branding and install the update hook
   update            Pull the latest Gumband and apply it
   theme [light]     Switch to the Gumband theme (dark unless "light")
-  plymouth          Re-apply the Gumband boot splash and login screen
   defaults          Offer the Yinzer Tech web apps and the vini CLI
   doctor            Check that Omarchy still offers what Gumband uses
   remove            Undo Gumband and go back to stock Omarchy branding
@@ -89,31 +83,6 @@ link_cli() {
   ln -sfn "$GUMBAND_PATH/bin/gumband" "$HOME/.local/bin/gumband"
 }
 
-logo_fingerprint() {
-  { cat "$GUMBAND_PATH/branding/logo.png"; echo "$PLYMOUTH_BG $PLYMOUTH_FG"; } | sha256sum | cut -d' ' -f1
-}
-
-set_plymouth() {
-  omarchy-plymouth-set "$PLYMOUTH_BG" "$PLYMOUTH_FG" "$GUMBAND_PATH/branding/logo.png"
-  mkdir -p "$GUMBAND_STATE"
-  logo_fingerprint >"$GUMBAND_STATE/plymouth"
-}
-
-# Setting Plymouth needs sudo and rebuilds the initramfs, so only do it when
-# the logo or colors changed since the last time Gumband set them.
-refresh_plymouth() {
-  if [[ $(cat "$GUMBAND_STATE/plymouth" 2>/dev/null) == "$(logo_fingerprint)" ]]; then
-    return
-  fi
-
-  if (( QUIET )) && ! sudo -n true 2>/dev/null; then
-    echo "Gumband boot splash is out of date; run: gumband plymouth" >&2
-    return
-  fi
-
-  set_plymouth
-}
-
 apply() {
   [[ ${1:-} == "--quiet" ]] && QUIET=1
   require_omarchy
@@ -122,7 +91,6 @@ apply() {
   copy_branding
   install_hook
   link_cli
-  refresh_plymouth
 
   say "Gumband applied."
 }
@@ -190,7 +158,6 @@ doctor() {
     check "branding $file is current" cmp -s "$GUMBAND_PATH/branding/$file" "$OMARCHY_CONFIG/branding/$file"
   done
   check "post-update hook is installed" test -x "$OMARCHY_CONFIG/hooks/post-update.d/gumband"
-  check "boot splash is current" test "$(cat "$GUMBAND_STATE/plymouth" 2>/dev/null)" == "$(logo_fingerprint)"
 
   (( problems == 0 ))
 }
@@ -198,6 +165,8 @@ doctor() {
 remove() {
   require_omarchy
 
+  # Switching theme also hands the boot splash and login screen back: Omarchy
+  # recolors them from whichever theme is set.
   local theme
   if [[ $(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null) == gumband* ]]; then
     omarchy-theme-set tokyo-night
@@ -209,7 +178,6 @@ remove() {
   cp "$OMARCHY_PATH/icon.txt" "$OMARCHY_CONFIG/branding/about.txt"
   cp "$OMARCHY_PATH/logo.txt" "$OMARCHY_CONFIG/branding/screensaver.txt"
   rm -f "$OMARCHY_CONFIG/hooks/post-update.d/gumband" "$HOME/.local/bin/gumband"
-  omarchy-plymouth-reset
   rm -rf "$GUMBAND_STATE"
 
   echo "Gumband removed. Delete $GUMBAND_PATH to remove the checkout too."
@@ -219,7 +187,6 @@ case "${1:-}" in
 apply) shift; apply "$@" ;;
 update) update ;;
 theme) shift; theme "$@" ;;
-plymouth) require_omarchy; set_plymouth ;;
 defaults) defaults ;;
 doctor) doctor ;;
 remove) remove ;;

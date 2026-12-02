@@ -15,17 +15,13 @@ setup() {
   cp -R "${OMARCHY_FIXTURE:-$ROOT/test/fixtures/omarchy}" "$OMARCHY_PATH"
   : >"$LOG"
 
-  for command in omarchy-theme-set omarchy-plymouth-set omarchy-plymouth-reset omarchy-webapp-install; do
+  for command in omarchy-theme-set omarchy-theme-set-splash omarchy-webapp-install; do
     cat >"$STUBS/$command" <<'EOF'
 #!/bin/bash
 echo "$(basename "$0") $* headless=${OMARCHY_THEME_HEADLESS:-0}" >>"$LOG"
 EOF
     chmod +x "$STUBS/$command"
   done
-
-  # Passwordless sudo unless a test takes it away.
-  printf '#!/bin/bash\nexit 0\n' >"$STUBS/sudo"
-  chmod +x "$STUBS/sudo"
 
   export PATH="$STUBS:$PATH"
   unset WAYLAND_DISPLAY GUMBAND_PATH
@@ -47,7 +43,7 @@ snapshot() {
   [ ! -e "$HOME/.config/omarchy/themes/gumband" ]
 }
 
-@test "apply links themes, copies branding, installs the hook and sets the boot splash" {
+@test "apply links themes, copies branding and installs the hook" {
   run gumband apply
   [ "$status" -eq 0 ]
 
@@ -58,23 +54,25 @@ snapshot() {
   [ -x "$HOME/.config/omarchy/hooks/post-update.d/gumband" ]
   grep -q "$ROOT/bin/gumband\" apply --quiet" "$HOME/.config/omarchy/hooks/post-update.d/gumband"
   [ "$(readlink "$HOME/.local/bin/gumband")" == "$ROOT/bin/gumband" ]
-  grep -qx "omarchy-plymouth-set #09090b #fbbf24 $ROOT/branding/logo.png headless=0" "$LOG"
 }
 
-@test "apply is idempotent and only sets the boot splash once" {
+@test "apply is idempotent and never asks for sudo" {
+  printf '#!/bin/bash\necho sudo >>"$LOG"\nexit 1\n' >"$STUBS/sudo"
+  chmod +x "$STUBS/sudo"
   gumband apply
   before=$(snapshot)
-  gumband apply
+  gumband apply --quiet
   [ "$(snapshot)" == "$before" ]
-  [ "$(grep -c omarchy-plymouth-set "$LOG")" -eq 1 ]
+  ! grep -q sudo "$LOG"
 }
 
-@test "quiet apply without sudo leaves an outdated boot splash alone and says so" {
-  printf '#!/bin/bash\nexit 1\n' >"$STUBS/sudo"
-  run gumband apply --quiet
-  [ "$status" -eq 0 ]
-  [[ $output == *"gumband plymouth"* ]]
-  ! grep -q omarchy-plymouth-set "$LOG"
+@test "both themes keep the boot splash brand black and gold" {
+  for theme in gumband gumband-light; do
+    grep -qx 'splash_background = "#09090b"' "$ROOT/themes/$theme/colors.toml"
+    grep -qx 'splash_accent = "#fbbf24"' "$ROOT/themes/$theme/colors.toml"
+    grep -qE '^splash_foreground = "#[0-9a-f]{6}"$' "$ROOT/themes/$theme/colors.toml"
+    grep -qE '^splash_error = "#[0-9a-f]{6}"$' "$ROOT/themes/$theme/colors.toml"
+  done
 }
 
 @test "apply moves a theme directory of the same name aside" {
@@ -110,7 +108,7 @@ snapshot() {
   grep -qx "omarchy-theme-set gumband headless=0" "$LOG"
 }
 
-@test "remove restores Omarchy branding and the boot splash" {
+@test "remove restores Omarchy branding and theme" {
   gumband apply
   mkdir -p "$HOME/.local/state/omarchy/current"
   echo gumband >"$HOME/.local/state/omarchy/current/theme.name"
@@ -123,7 +121,6 @@ snapshot() {
   cmp "$OMARCHY_PATH/icon.txt" "$HOME/.config/omarchy/branding/about.txt"
   cmp "$OMARCHY_PATH/logo.txt" "$HOME/.config/omarchy/branding/screensaver.txt"
   grep -q "omarchy-theme-set tokyo-night" "$LOG"
-  grep -q "omarchy-plymouth-reset" "$LOG"
 }
 
 @test "install.sh from a checkout applies in place and sets the theme" {
